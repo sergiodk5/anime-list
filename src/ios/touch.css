@@ -1,0 +1,59 @@
+body .anime-list-drag-toolbar {
+    display: none !important;
+}
+
+body #anime-list-info-button {
+    top: auto;
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+body .anime-list-controls :is(button, input) {
+    min-height: 32px;
+    background-color: rgb(0 0 0 / 70%);
+    touch-action: manipulation;
+}
+
+body .anime-list-combined-watching-controls .episode-display {
+    flex-wrap: wrap;
+}
+
+body .anime-list-combined-watching-controls .episode-label {
+    display: none;
+}
+
+body .anime-list-combined-watching-controls .episode-btn {
+    width: 32px;
+    height: 32px;
+}
+
+body .anime-list-combined-watching-controls .episode-current {
+    font-size: 16px;
+}
+
+body .anime-list-combined-watching-controls .watching-actions :is(.complete-btn, .stop-watching-btn) {
+    max-height: none;
+    margin-top: 2px;
+    opacity: 1;
+}
+
+body .anime-list-combined-watching-controls .watching-actions .button-icon {
+    font-size: 14px;
+}
+
+body .anime-list-combined-watching-controls .watching-actions .button-text {
+    display: none;
+}
+
+body .anime-list-combined-watching-controls :is(.episode-current, .episode-total) {
+    order: -1;
+}
+
+body .anime-list-combined-watching-controls .episode-current {
+    flex: 1 0 60%;
+    min-width: 0;
+}
+
+body .anime-list-combined-watching-controls .episode-btn {
+    flex: 1 0 40%;
+}

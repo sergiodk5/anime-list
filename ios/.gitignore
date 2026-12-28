@@ -1,0 +1,5 @@
+xcuserdata/
+build/
+DerivedData/
+AnimePlayer/Generated/
+Config/Local.xcconfig

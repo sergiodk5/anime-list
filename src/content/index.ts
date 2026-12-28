@@ -2325,8 +2325,8 @@ export function showSinglePageModal(animeData: AnimeData, status: AnimeStatus): 
         background: rgba(255, 255, 255, 0.1);
         border-radius: 20px;
         padding: 2rem;
-        min-width: 400px;
-        max-width: 500px;
+        box-sizing: border-box;
+        width: min(500px, calc(100vw - 32px));
         border: 1px solid rgba(255, 255, 255, 0.2);
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         color: white;
