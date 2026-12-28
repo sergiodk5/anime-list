@@ -21,6 +21,8 @@ export interface SiteAdapter {
      */
     getTileElement?(card: Element): Element;
     watchPage: WatchPageAdapter | null;
+    /** Make links do full page loads on sites that swap content in place */
+    forceFullPageLoads?(): void;
     /**
      * Whether the host has a dedicated anime-list container suitable for
      * the "Clear Hidden" management button. Defaults to true.

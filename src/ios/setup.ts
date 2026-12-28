@@ -22,8 +22,6 @@ scope.chrome = createChromeBridge(
     },
 );
 
-const SITE_IN_PLACE_NAVIGATION_OPT_OUT = "data-no-instant";
-document.documentElement.setAttribute(SITE_IN_PLACE_NAVIGATION_OPT_OUT, "");
 installFirstTap(document);
 
 const style = document.createElement("style");
