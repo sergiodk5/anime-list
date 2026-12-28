@@ -206,6 +206,7 @@ export const anichiAdapter: SiteAdapter = {
     cardSelector: SELECTORS.ITEM,
     extractAnime: extractCardAnime,
     getInjectionTarget,
+    forceFullPageLoads: () => document.documentElement.setAttribute("data-no-instant", ""),
     watchPage: {
         matches: (url) =>
             isAnichiHost(url.hostname) && (ANIME_PATH_RE.test(url.pathname) || WATCH_PATH_RE.test(url.pathname)),
