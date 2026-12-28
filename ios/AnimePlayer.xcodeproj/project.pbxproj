@@ -5,7 +5,6 @@
 	};
 	objectVersion = 77;
 	objects = {
-		A1C0F1600000000000000001 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Signing.xcconfig; path = Config/Signing.xcconfig; sourceTree = "<group>"; };
 
 /* Begin PBXContainerItemProxy section */
 		A1000000000000000000000D /* PBXContainerItemProxy */ = {
@@ -20,6 +19,7 @@
 /* Begin PBXFileReference section */
 		A10000000000000000000001 /* AnimePlayer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AnimePlayer.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000006 /* AnimePlayerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AnimePlayerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1C0F1600000000000000001 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Signing.xcconfig; path = Config/Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */

@@ -28,6 +28,7 @@ final class BrowserModel: NSObject {
 
     @ObservationIgnored private(set) lazy var webView = makeWebView()
     @ObservationIgnored private let store: TrackingStore
+    @ObservationIgnored private var hasInstalledRules = false
 
     init(store: TrackingStore = TrackingStore()) {
         self.store = store
@@ -37,12 +38,17 @@ final class BrowserModel: NSObject {
         }
     }
 
-    func start() async {
-        await installAdBlockRules()
-        goHome()
+    var hasPage: Bool { webView.url != nil }
+
+    func open(_ url: URL) async {
+        if !hasInstalledRules {
+            hasInstalledRules = true
+            await installAdBlockRules()
+        }
+        webView.load(URLRequest(url: url))
     }
 
-    func installAdBlockRules() async {
+    private func installAdBlockRules() async {
         do {
             if let rules = try await AdBlockRules.compile() {
                 webView.configuration.userContentController.add(rules)
@@ -58,7 +64,7 @@ final class BrowserModel: NSObject {
 
     func reload() {
         pageProblem = nil
-        if webView.url == nil { goHome() } else { webView.reload() }
+        if hasPage { webView.reload() } else { goHome() }
     }
 
     func record(_ kind: BlockedItem.Kind, address: String) {

@@ -1,5 +1,7 @@
 import Foundation
+import Observation
 
+@Observable
 final class TrackingStore {
     static let defaultURL = URL.applicationSupportDirectory.appending(path: "tracking.json")
 

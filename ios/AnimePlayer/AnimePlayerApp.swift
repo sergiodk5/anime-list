@@ -9,7 +9,7 @@ struct AnimePlayerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            PlayerScreen()
+            HomeScreen()
         }
     }
 }

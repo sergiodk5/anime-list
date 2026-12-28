@@ -86,6 +86,7 @@
             data-testid="sidebar-footer"
             class="border-t border-white/20 p-4"
         >
+            <ExportListsButton />
             <a
                 data-testid="reference-link"
                 href="#"
@@ -99,6 +100,7 @@
 </template>
 
 <script setup lang="ts">
+import ExportListsButton from "@/options/components/ExportListsButton.vue";
 import { useRoute } from "vue-router";
 
 const $route = useRoute();
