@@ -16,13 +16,26 @@ struct BlockedItem: Identifiable {
 @Observable
 final class BrowserModel: NSObject {
     static let home = URL(string: "https://anichi.cz/")!
+    static let trackerWorld = WKContentWorld.world(name: "anime-list")
     private static let maxLogEntries = 200
 
     private(set) var blocked: [BlockedItem] = []
     private(set) var blockedCount = 0
-    private(set) var problem: String?
+    private(set) var setupProblem: String?
+    private(set) var pageProblem: String?
+
+    var problem: String? { pageProblem ?? setupProblem }
 
     @ObservationIgnored private(set) lazy var webView = makeWebView()
+    @ObservationIgnored private let store: TrackingStore
+
+    init(store: TrackingStore = TrackingStore()) {
+        self.store = store
+        super.init()
+        if store.foundUnreadableFile {
+            setupProblem = "Your saved lists could not be read. A copy was kept and a new list was started."
+        }
+    }
 
     func start() async {
         await installAdBlockRules()
@@ -35,7 +48,7 @@ final class BrowserModel: NSObject {
                 webView.configuration.userContentController.add(rules)
             }
         } catch {
-            problem = "Ad address list failed to load: \(error.localizedDescription)"
+            setupProblem = "Ad address list failed to load: \(error.localizedDescription)"
         }
     }
 
@@ -44,7 +57,7 @@ final class BrowserModel: NSObject {
     }
 
     func reload() {
-        problem = nil
+        pageProblem = nil
         if webView.url == nil { goHome() } else { webView.reload() }
     }
 
@@ -60,7 +73,22 @@ final class BrowserModel: NSObject {
         configuration.preferences.isElementFullscreenEnabled = true
         configuration.preferences.javaScriptCanOpenWindowsAutomatically = false
         configuration.userContentController.add(MessageRelay(model: self), name: "shield")
-        configuration.userContentController.addUserScript(Self.shieldScript)
+        configuration.userContentController.addScriptMessageHandler(
+            StorageHandler(store: store),
+            contentWorld: Self.trackerWorld,
+            name: "storage"
+        )
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: Self.bundledScript("shield"),
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: false
+        ))
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: Self.bundledScript("content"),
+            injectionTime: .atDocumentEnd,
+            forMainFrameOnly: true,
+            in: Self.trackerWorld
+        ))
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
         webView.navigationDelegate = self
@@ -69,11 +97,11 @@ final class BrowserModel: NSObject {
         return webView
     }
 
-    private static var shieldScript: WKUserScript {
-        guard let url = Bundle.main.url(forResource: "shield", withExtension: "js"),
+    private static func bundledScript(_ name: String) -> String {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "js"),
               let source = try? String(contentsOf: url, encoding: .utf8)
-        else { preconditionFailure("shield.js is missing from the app bundle") }
-        return WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+        else { preconditionFailure("\(name).js is missing. Run `npm run build:ios` and build again.") }
+        return source
     }
 }
 
@@ -110,8 +138,8 @@ extension BrowserModel: WKNavigationDelegate, WKUIDelegate {
         nil
     }
 
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        problem = nil
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        pageProblem = nil
     }
 
     func webView(
@@ -121,7 +149,7 @@ extension BrowserModel: WKNavigationDelegate, WKUIDelegate {
     ) {
         let failure = error as NSError
         let wasCancelled = failure.code == NSURLErrorCancelled || failure.domain == "WebKitErrorDomain"
-        if !wasCancelled { problem = error.localizedDescription }
+        if !wasCancelled { pageProblem = error.localizedDescription }
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
@@ -139,5 +167,36 @@ private final class MessageRelay: NSObject, WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: String] else { return }
         model?.record(body["kind"] == "overlay" ? .overlay : .popup, address: body["url"] ?? "")
+    }
+}
+
+private final class StorageHandler: NSObject, WKScriptMessageHandlerWithReply {
+    private let store: TrackingStore
+
+    init(store: TrackingStore) {
+        self.store = store
+    }
+
+    func userContentController(
+        _ controller: WKUserContentController,
+        didReceive message: WKScriptMessage
+    ) async -> (Any?, String?) {
+        guard let body = message.body as? [String: Any], let operation = body["operation"] as? String else {
+            return (nil, "Malformed storage request")
+        }
+        let keys = body["keys"] as? [String] ?? []
+
+        do {
+            switch operation {
+            case "get": return (store.values(for: keys), nil)
+            case "set": try store.set(body["items"] as? [String: String] ?? [:])
+            case "remove": try store.remove(keys)
+            case "clear": try store.clear()
+            default: return (nil, "Unknown storage operation: \(operation)")
+            }
+            return (NSNull(), nil)
+        } catch {
+            return (nil, error.localizedDescription)
+        }
     }
 }

@@ -30,7 +30,7 @@ struct ShieldTests {
     }
 
     private func open(_ body: String) async throws -> BrowserModel {
-        let browser = BrowserModel()
+        let browser = BrowserModel(store: TrackingStore(fileURL: .temporaryDirectory.appending(path: UUID().uuidString)))
         browser.webView.frame = CGRect(x: 0, y: 0, width: 400, height: 800)
         browser.webView.loadHTMLString("<body>\(body)</body>", baseURL: BrowserModel.home)
         try await waitUntil { !browser.webView.isLoading }
@@ -41,13 +41,5 @@ struct ShieldTests {
         try await browser.webView.evaluateJavaScript(
             "document.elementFromPoint(innerWidth / 2, innerHeight / 2)?.id ?? ''"
         ) as? String
-    }
-
-    private func waitUntil(_ condition: () async throws -> Bool) async throws {
-        for _ in 0..<100 {
-            if try await condition() { return }
-            try await Task.sleep(for: .milliseconds(100))
-        }
-        Issue.record("Timed out waiting for the page")
     }
 }
